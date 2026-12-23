@@ -1,0 +1,209 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chess Analyzer — Разбор партии</title>
+  <meta name="description" content="Анализ шахматных партий: доска, оценка позиции, лучшие ходы и разбор по ходам.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Верхняя панель -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M8 4h2v2h4V4h2v2h1a1 1 0 011 1v2.5l-2 2V20H8v-8.5l-2-2V7a1 1 0 011-1h1V4z" fill="currentColor" opacity=".9"/>
+            <path d="M9 20h6v1.5H9V20z" fill="currentColor" opacity=".6"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Chess Analyzer</span>
+          <span class="brand-sub">разбор партии</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="status-pill" id="statusPill" title="Статус">
+          <span class="status-dot" id="statusDot"></span>
+          <span class="status-text" id="statusText">Готов к анализу</span>
+        </div>
+        <button class="btn btn-primary" id="btnOpenPgn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Загрузить партию
+        </button>
+      </div>
+    </header>
+
+    <!-- Основная рабочая область -->
+    <main class="workspace">
+      <!-- Левая колонка: доска -->
+      <section class="board-panel" aria-label="Шахматная доска">
+        <div class="board-panel-top">
+          <div class="player-strip" id="playerBlack">
+            <div class="player-avatar" aria-hidden="true">B</div>
+            <div class="player-meta">
+              <span class="player-name" id="blackName">Чёрные</span>
+              <span class="player-sub" id="blackSub">ожидание партии</span>
+            </div>
+            <div class="player-advantage" id="blackAdvantage"></div>
+          </div>
+        </div>
+
+        <div class="board-area">
+          <div class="eval-bar" aria-label="Оценка позиции" title="Оценка позиции">
+            <div class="eval-bar-fill" id="evalBarFill"></div>
+            <span class="eval-bar-label eval-bar-label-top" id="evalBarTop">0.0</span>
+            <span class="eval-bar-label eval-bar-label-bottom" id="evalBarBottom"></span>
+          </div>
+
+          <div class="board-wrap">
+            <div class="board" id="board" aria-label="Доска" role="grid">
+              <!-- Клетки генерируются из JS -->
+            </div>
+            <div class="board-coords files" id="coordsFiles" aria-hidden="true"></div>
+            <div class="board-coords ranks" id="coordsRanks" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="board-panel-bottom">
+          <div class="player-strip" id="playerWhite">
+            <div class="player-avatar player-avatar-light" aria-hidden="true">W</div>
+            <div class="player-meta">
+              <span class="player-name" id="whiteName">Белые</span>
+              <span class="player-sub" id="whiteSub">ожидание партии</span>
+            </div>
+            <div class="player-advantage" id="whiteAdvantage"></div>
+          </div>
+
+          <div class="board-controls">
+            <div class="nav-buttons">
+              <button class="icon-btn" id="btnFirst" type="button" title="В начало (Home)" aria-label="В начало">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6v12M19 6l-7 6 7 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="icon-btn" id="btnPrev" type="button" title="Назад (←)" aria-label="Предыдущий ход">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 6l-7 6 7 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="icon-btn icon-btn-play" id="btnPlay" type="button" title="Авто-воспроизведение" aria-label="Воспроизвести">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" id="playIcon"><path d="M8 6.5v11l9-5.5L8 6.5z" fill="currentColor"/></svg>
+              </button>
+              <button class="icon-btn" id="btnNext" type="button" title="Вперёд (→)" aria-label="Следующий ход">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l7 6-7 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="icon-btn" id="btnLast" type="button" title="В конец (End)" aria-label="В конец">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6v12M5 6l7 6-7 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <div class="board-controls-right">
+              <span class="ply-indicator" id="plyIndicator">Начальная позиция</span>
+              <button class="icon-btn" id="btnFlip" type="button" title="Перевернуть доску" aria-label="Перевернуть доску">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M7 7l5-4 5 4M7 17l5 4 5-4M12 3v18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Правая колонка: анализ -->
+      <aside class="side-panel" aria-label="Панель анализа">
+        <!-- Карточка оценки -->
+        <div class="panel-card analysis-card">
+          <div class="panel-card-header">
+            <div>
+              <h2 class="panel-title">Оценка позиции</h2>
+              <p class="panel-subtitle" id="analysisSubtitle">Выберите ход для просмотра</p>
+            </div>
+            <div class="move-quality-badge" id="moveQualityBadge" data-quality="none">
+              <span class="move-quality-dot"></span>
+              <span id="moveQualityText">—</span>
+            </div>
+          </div>
+
+          <div class="analysis-main">
+            <div class="eval-score-wrap">
+              <div class="eval-score" id="evalScore">0.0</div>
+              <div class="eval-score-label">оценка</div>
+            </div>
+            <div class="analysis-details">
+              <div class="detail-row">
+                <span class="detail-label">Ход</span>
+                <span class="detail-value" id="detailMove">—</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Лучший ход</span>
+                <span class="detail-value detail-value-best" id="detailBest">—</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Линия</span>
+                <span class="detail-value detail-value-pv" id="detailPv">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="summary-row" id="summaryRow">
+            <div class="summary-chip">
+              <span class="summary-label">Точность белых</span>
+              <span class="summary-value" id="whiteAccuracy">—</span>
+            </div>
+            <div class="summary-chip">
+              <span class="summary-label">Точность чёрных</span>
+              <span class="summary-value" id="blackAccuracy">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Список ходов -->
+        <div class="panel-card moves-card">
+          <div class="panel-card-header panel-card-header-compact">
+            <div>
+              <h2 class="panel-title">Ходы партии</h2>
+              <p class="panel-subtitle" id="movesSubtitle">Ходы появятся после анализа</p>
+            </div>
+            <span class="moves-count" id="movesCount">0 ходов</span>
+          </div>
+          <div class="moves-list" id="movesList" aria-label="Список ходов">
+            <div class="moves-empty" id="movesEmpty">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M9 12h.01M9 16h.01M13 12h5M13 16h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <p>Загрузите партию, чтобы увидеть разбор</p>
+            </div>
+            <!-- строки ходов генерируются из JS -->
+          </div>
+        </div>
+
+        <!-- Ввод PGN -->
+        <div class="panel-card pgn-card" id="pgnCard">
+          <div class="panel-card-header panel-card-header-compact">
+            <div>
+              <h2 class="panel-title">Партия (PGN / ходы)</h2>
+              <p class="panel-subtitle">Вставьте текст партии и нажмите «Анализировать»</p>
+            </div>
+            <button class="btn btn-ghost btn-small" id="btnLoadExample" type="button">Пример</button>
+          </div>
+          <textarea class="pgn-input" id="pgnInput" spellcheck="false" placeholder="Например:&#10;1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 ...&#10;&#10;или вставьте полный PGN с заголовками."></textarea>
+          <div class="pgn-actions">
+            <div class="pgn-hint" id="pgnHint">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <span>Отправится на анализ через <code>/analyze</code></span>
+            </div>
+            <button class="btn btn-primary" id="btnAnalyze" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12l4 4 10-9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Анализировать
+            </button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="./js/mock.js"></script>
+  <script src="./js/state.js"></script>
+  <script src="./js/board.js"></script>
+  <script src="./js/analysis.js"></script>
+  <script src="./js/moves.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
